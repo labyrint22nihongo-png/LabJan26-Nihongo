@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Leer Japanse Katakana karakters met deze interactieve trainer">
+    <title>Katakana Romaji Trainer</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #f0f4f8;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2rem 1rem;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: #1f2937;
+            text-transform: uppercase;
+            letter-spacing: -0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        #status-text {
+            color: #6b7280;
+            font-weight: bold;
+            background-color: white;
+            padding: 0.25rem 1rem;
+            border-radius: 9999px;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            display: inline-block;
+            font-size: 0.875rem;
+        }
+
+        /* Add word section */
+        .add-word-section {
+            background-color: white;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .warning-box {
+            background-color: #fef3c7;
+            border-left: 4px solid #fbbf24;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            color: #92400e;
+        }
+
+        .warning-box strong {
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .input-wrapper label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #6b7280;
+            margin-bottom: 0.25rem;
+            text-transform: uppercase;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #d1d5db;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-family: 'Noto Sans JP', sans-serif;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+
+        .btn-add {
+            background-color: #10b981;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            white-space: nowrap;
+            align-self: flex-end;
+        }
+
+        .btn-add:hover {
+            background-color: #059669;
+        }
+
+        .btn-add:active {
+            transform: scale(0.95);
+        }
+
+        /* Custom words display */
+        .custom-words {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 2px dashed #e5e7eb;
+        }
+
+        .custom-words-title {
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        .word-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background-color: #dbeafe;
+            color: #1e40af;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            margin: 0.25rem;
+        }
+
+        .word-tag button {
+            background: none;
+            border: none;
+            color: #1e40af;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .word-tag button:hover {
+            color: #ef4444;
+        }
+
+        /* Main content */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 64rem;
+            flex: 1;
+            margin-bottom: 2rem;
+        }
+
+        #word-display {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 0 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .char-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0.5rem;
+            min-width: 5rem;
+        }
+
+        .katakana {
+            font-size: 5rem;
+            font-weight: bold;
+            color: #ef4444; 
+            line-height: 1;
+            margin-top: 0.5rem;
+        }
+
+        .romaji {
+            font-size: 2rem;
+            font-weight: bold;
+            height: 2.5rem;
+            color: #3b82f6; 
+            opacity: 0;
+            transition: all 0.2s ease-out;
+            transform: translateY(10px);
+            text-transform: lowercase;
+        }
+
+        .romaji.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #translation-display {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1e293b;
+            min-height: 4rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease;
+            text-align: center;
+            background-color: white;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            padding: 0.5rem 2.5rem;
+            border-radius: 1rem;
+            border: 2px dashed #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #translation-display.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Controls */
+        .controls-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            width: 100%;
+            padding: 0 1rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        button {
+            font-family: 'Noto Sans JP', sans-serif;
+            font-weight: bold;
+            font-size: 1.125rem;
+            padding: 1rem 2.5rem;
+            border-radius: 1rem;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            border: none;
+        }
+
+        .button-group button:active {
+            transform: scale(0.95);
+        }
+
+        #reveal-btn {
+            background-color: #2563eb;
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        #reveal-btn:hover:not(:disabled) {
+            background-color: #1d4ed8;
+        }
+
+        #reveal-btn:disabled {
+            background-color: #d1d5db;
+            cursor: not-allowed;
+        }
+
+        .next-btn {
+            background-color: white;
+            color: #374151;
+            border: 2px solid #d1d5db;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        .next-btn:hover {
+            background-color: #f9fafb;
+        }
+
+        .keyboard-hint {
+            color: #9ca3af;
+            font-size: 0.875rem;
+            font-weight: 500;
+            background-color: #f3f4f6;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 1.25rem;
+            }
+
+            .katakana {
+                font-size: 3.5rem;
+            }
+
+            .romaji {
+                font-size: 1.5rem;
+                height: 2rem;
+            }
+
+            #translation-display {
+                font-size: 1.5rem;
+                padding: 0.5rem 1.5rem;
+            }
+
+            .button-group button {
+                font-size: 1rem;
+                padding: 0.875rem 2rem;
+            }
+
+            .keyboard-hint {
+                font-size: 0.75rem;
+            }
+
+            .add-word-section {
+                padding: 1rem;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            .btn-add {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Katakana Trainer</h1>
+        <p id="status-text"></p>
+    </div>
+
+    <!-- Main content -->
+    <div class="main-content">
+        <div id="word-display"></div>
+        <div id="translation-display"></div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls-container">
+        <div class="button-group">
+            <button id="reveal-btn">
+                Onthul letter
+            </button>
+            <button class="next-btn" id="next-btn">
+                Volgend woord
+            </button>
+        </div>
+        
+        <div class="keyboard-hint">
+            Spatie = Onthullen • Enter = Volgende
+        </div>
+    </div>
+
+    <!-- Add word section -->
+    <div class="add-word-section">
+        <div class="warning-box">
+            <strong>⚠️ Pas op!</strong>
+            Maks wordt マクス (makusu), Wim is ウィム (wimu)
+        </div>
+
+        <div class="input-group">
+            <div class="input-wrapper">
+                <label>Romaji (bijv. makusu)</label>
+                <input type="text" id="katakana-input" placeholder="makusu">
+            </div>
+            <div class="input-wrapper">
+                <label>Vertaling</label>
+                <input type="text" id="translation-input" placeholder="Maks">
+            </div>
+            <button class="btn-add" id="add-btn">➕ Toevoegen</button>
+        </div>
+
+        <div class="custom-words" id="custom-words-container" style="display: none;">
+            <div class="custom-words-title">Mijn woorden:</div>
+            <div id="custom-words-list"></div>
+        </div>
+    </div>
+
+    <script>
+        const katakanaLib = {
+            'ア':'a','イ':'i','ウ':'u','エ':'e','オ':'o',
+            'カ':'ka','キ':'ki','ク':'ku','ケ':'ke','コ':'ko',
+            'サ':'sa','シ':'shi','ス':'su','セ':'se','ソ':'so',
+            'タ':'ta','チ':'chi','ツ':'tsu','テ':'te','ト':'to',
+            'ナ':'na','ニ':'ni','ヌ':'nu','ネ':'ne','ノ':'no',
+            'ハ':'ha','ヒ':'hi','フ':'fu','ヘ':'he','ホ':'ho',
+            'マ':'ma','ミ':'mi','ム':'mu','メ':'me','モ':'mo',
+            'ヤ':'ya','ユ':'yu','ヨ':'yo',
+            'ラ':'ra','リ':'ri','ル':'ru','レ':'re','ロ':'ro',
+            'ワ':'wa','ヲ':'wo','ン':'n',
+            'ガ':'ga','ギ':'gi','グ':'gu','ゲ':'ge','ゴ':'go',
+            'ザ':'za','ジ':'ji','ズ':'zu','ゼ':'ze','ゾ':'zo',
+            'ダ':'da','ヂ':'ji','ヅ':'zu','デ':'de','ド':'do',
+            'バ':'ba','ビ':'bi','ブ':'bu','ベ':'be','ボ':'bo',
+            'パ':'pa','ピ':'pi','プ':'pu','ペ':'pe','ポ':'po',
+            'ー':'-','ィ':'i','ゥ':'u','ェ':'e','ォ':'o',
+            'ャ':'ya','ュ':'yu','ョ':'yo','ッ':'tsu'
+        };
+
+        // Reverse mapping: romaji naar katakana
+        const romajiToKatakana = {
+            'a':'ア','i':'イ','u':'ウ','e':'エ','o':'オ',
+            'ka':'カ','ki':'キ','ku':'ク','ke':'ケ','ko':'コ',
+            'sa':'サ','shi':'シ','su':'ス','se':'セ','so':'ソ',
+            'ta':'タ','chi':'チ','tsu':'ツ','te':'テ','to':'ト',
+            'na':'ナ','ni':'ニ','nu':'ヌ','ne':'ネ','no':'ノ',
+            'ha':'ハ','hi':'ヒ','fu':'フ','he':'ヘ','ho':'ホ',
+            'ma':'マ','mi':'ミ','mu':'ム','me':'メ','mo':'モ',
+            'ya':'ヤ','yu':'ユ','yo':'ヨ',
+            'ra':'ラ','ri':'リ','ru':'ル','re':'レ','ro':'ロ',
+            'wa':'ワ','wo':'ヲ','n':'ン',
+            'ga':'ガ','gi':'ギ','gu':'グ','ge':'ゲ','go':'ゴ',
+            'za':'ザ','ji':'ジ','zu':'ズ','ze':'ゼ','zo':'ゾ',
+            'da':'ダ','di':'ヂ','du':'ヅ','de':'デ','do':'ド',
+            'ba':'バ','bi':'ビ','bu':'ブ','be':'ベ','bo':'ボ',
+            'pa':'パ','pi':'ピ','pu':'プ','pe':'ペ','po':'ポ',
+            // Lange klinker
+            '-':'ー',
+            // Kleine karakters voor combinaties
+            'kya':'キャ','kyu':'キュ','kyo':'キョ',
+            'sha':'シャ','shu':'シュ','sho':'ショ','sya':'シャ','syu':'シュ','syo':'ショ',
+            'cha':'チャ','chu':'チュ','cho':'チョ','tya':'チャ','tyu':'チュ','tyo':'チョ',
+            'nya':'ニャ','nyu':'ニュ','nyo':'ニョ',
+            'hya':'ヒャ','hyu':'ヒュ','hyo':'ヒョ',
+            'mya':'ミャ','myu':'ミュ','myo':'ミョ',
+            'rya':'リャ','ryu':'リュ','ryo':'リョ',
+            'gya':'ギャ','gyu':'ギュ','gyo':'ギョ',
+            'ja':'ジャ','ju':'ジュ','jo':'ジョ','zya':'ジャ','zyu':'ジュ','zyo':'ジョ',
+            'bya':'ビャ','byu':'ビュ','byo':'ビョ',
+            'pya':'ピャ','pyu':'ピュ','pyo':'ピョ',
+            // wi combinatie
+            'wi':'ウィ','we':'ウェ','wo':'ウォ',
+            // Dubbele medeklinkers
+            'kk':'ッ','ss':'ッ','tt':'ッ','pp':'ッ'
+        };
+
+        function convertRomajiToKatakana(romaji) {
+            let result = '';
+            let input = romaji.toLowerCase().trim();
+            let i = 0;
+            
+            while (i < input.length) {
+                let found = false;
+                
+                // Probeer langere combinaties eerst (3 karakters)
+                if (i + 2 < input.length) {
+                    let three = input.substring(i, i + 3);
+                    if (romajiToKatakana[three]) {
+                        result += romajiToKatakana[three];
+                        i += 3;
+                        found = true;
+                        continue;
+                    }
+                }
+                
+                // Probeer 2 karakters
+                if (i + 1 < input.length) {
+                    let two = input.substring(i, i + 2);
+                    if (romajiToKatakana[two]) {
+                        result += romajiToKatakana[two];
+                        i += 2;
+                        found = true;
+                        continue;
+                    }
+                }
+                
+                // Probeer 1 karakter
+                let one = input.substring(i, i + 1);
+                if (romajiToKatakana[one]) {
+                    result += romajiToKatakana[one];
+                    i += 1;
+                    found = true;
+                } else if (one === '-') {
+                    result += 'ー';
+                    i += 1;
+                    found = true;
+                } else {
+                    // Skip onbekende karakters
+                    i += 1;
+                }
+            }
+            
+            return result;
+        }
+
+        const defaultWords = [
+            { text: "ペン", translation: "Pen" },
+            { text: "コーヒー", translation: "Koffie" },
+            { text: "レストラン", translation: "Restaurant" },
+            { text: "ホテル", translation: "Hotel" },
+            { text: "カメラ", translation: "Camera" },
+            { text: "テレビ", translation: "Televisie" },
+            { text: "パソコン", translation: "Computer" },
+            { text: "トイレ", translation: "Toilet" },
+            { text: "バス", translation: "Bus" },
+            { text: "タクシー", translation: "Taxi" },
+            { text: "パン", translation: "Brood" },
+            { text: "ビール", translation: "Bier" },
+            { text: "ニュース", translation: "Nieuws" },
+            { text: "メニュー", translation: "Menu" },
+            { text: "ナイフ", translation: "Mes" },
+            { text: "フォーク", translation: "Vork" },
+            { text: "スプーン", translation: "Lepel" },
+            { text: "ケーキ", translation: "Taart" },
+            { text: "ミルク", translation: "Melk" },
+            { text: "クリスマス", translation: "Kerstmis" }
+        ];
+
+        let customWords = [];
+        let words = [...defaultWords];
+        let currentIndex = 0;
+        let revealedCount = 0;
+
+        // Add word functionality
+        document.getElementById('add-btn').addEventListener('click', function() {
+            const romajiInput = document.getElementById('katakana-input');
+            const translationInput = document.getElementById('translation-input');
+            
+            const romaji = romajiInput.value.trim();
+            const translation = translationInput.value.trim();
+            
+            if (romaji && translation) {
+                // Converteer romaji naar katakana
+                const katakana = convertRomajiToKatakana(romaji);
+                
+                if (katakana) {
+                    customWords.push({ text: katakana, translation: translation });
+                    words = [...defaultWords, ...customWords];
+                    
+                    romajiInput.value = '';
+                    translationInput.value = '';
+                    
+                    updateCustomWordsList();
+                    
+                    // Toon het nieuwe woord direct
+                    currentIndex = words.length - 1;
+                    displayWord();
+                }
+            }
+        });
+
+        function updateCustomWordsList() {
+            const container = document.getElementById('custom-words-container');
+            const listDiv = document.getElementById('custom-words-list');
+            
+            if (customWords.length === 0) {
+                container.style.display = 'none';
+                return;
+            }
+            
+            container.style.display = 'block';
+            listDiv.innerHTML = '';
+            
+            customWords.forEach((word, index) => {
+                const tag = document.createElement('span');
+                tag.className = 'word-tag';
+                tag.innerHTML = `
+                    ${word.text} = ${word.translation}
+                    <button onclick="deleteWord(${index})">×</button>
+                `;
+                listDiv.appendChild(tag);
+            });
+        }
+
+        function deleteWord(index) {
+            customWords.splice(index, 1);
+            words = [...defaultWords, ...customWords];
+            updateCustomWordsList();
+            updateStatus();
+        }
+
+        function displayWord() {
+            const display = document.getElementById('word-display');
+            const transDisplay = document.getElementById('translation-display');
+            
+            display.innerHTML = '';
+            transDisplay.textContent = '';
+            transDisplay.classList.remove('visible');
+            revealedCount = 0;
+            
+            const currentText = words[currentIndex].text;
+            [...currentText].forEach((char, index) => {
+                const container = document.createElement('div');
+                container.className = 'char-container';
+                
+                const romajiText = katakanaLib[char] || '?';
+                
+                const romaSpan = document.createElement('span');
+                romaSpan.textContent = romajiText;
+                romaSpan.className = 'romaji';
+                romaSpan.id = `romaji-${index}`;
+                
+                const kataSpan = document.createElement('span');
+                kataSpan.textContent = char;
+                kataSpan.className = 'katakana';
+                
+                container.appendChild(romaSpan);
+                container.appendChild(kataSpan);
+                display.appendChild(container);
+            });
+            updateStatus();
+        }
+
+        function revealNext() {
+            const currentText = words[currentIndex].text;
+            if (revealedCount < currentText.length) {
+                const el = document.getElementById(`romaji-${revealedCount}`);
+                if (el) {
+                    el.classList.add('revealed');
+                    revealedCount++;
+                    updateStatus();
+                }
+            }
+            
+            if (revealedCount === currentText.length) {
+                const transDisplay = document.getElementById('translation-display');
+                transDisplay.textContent = words[currentIndex].translation;
+                transDisplay.classList.add('visible');
+            }
+        }
+
+        function nextWord() {
+            let nextIdx;
+            do { 
+                nextIdx = Math.floor(Math.random() * words.length); 
+            } while (nextIdx === currentIndex && words.length > 1);
+            
+            currentIndex = nextIdx;
+            displayWord();
+        }
+
+        function updateStatus() {
+            const currentText = words[currentIndex].text;
+            const totalWords = words.length;
+            const customCount = customWords.length;
+            const statusSuffix = customCount > 0 ? ` (+${customCount} eigen)` : '';
+            
+            document.getElementById('status-text').textContent = 
+                `Woord ${currentIndex + 1}/${totalWords}${statusSuffix} • Letter ${revealedCount}/${currentText.length}`;
+            
+            const btn = document.getElementById('reveal-btn');
+            if (revealedCount >= currentText.length) {
+                btn.disabled = true;
+            } else {
+                btn.disabled = false;
+            }
+        }
+
+        // Event listeners
+        document.getElementById('reveal-btn').addEventListener('click', revealNext);
+        document.getElementById('next-btn').addEventListener('click', nextWord);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space' || e.code === 'ArrowRight') { 
+                e.preventDefault(); 
+                revealNext(); 
+            }
+            if (e.code === 'Enter') {
+                // Don't trigger next word if user is typing in input fields
+                if (document.activeElement.tagName !== 'INPUT') {
+                    nextWord();
+                }
+            }
+        });
+
+        window.onload = displayWord;
+    </script>
+</body>
+</html>
